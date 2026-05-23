@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FGIP Legacy — A Fully Integrated Estate</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ─── RESET & TOKENS ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0d0b; --bg-deep:#050608; --bg-warm:#0a0805;
+  --gold:#c9b274; --orange:#c25d3a;
+  --cream:#e8dfc4; --cream-lt:#faf6ec; --muted:#bdb59c; --dim:#8a8270;
+  --rule:#2a2520;
+  --f-display:'Cormorant Garamond',Georgia,serif;
+  --f-body:'Inter',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--cream);font-family:var(--f-body);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ─── SHARED ─────────────────────────────────────────────── */
+.display{font-family:var(--f-display);font-style:italic;line-height:1.0;
+  letter-spacing:-0.01em;color:var(--cream-lt)}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+.eyebrow.gold{color:var(--gold)}
+
+/* Image/media placeholder — atmospheric dark tile */
+.media{background:#161210;position:relative;overflow:hidden;
+  background-image:
+    linear-gradient(135deg,transparent calc(50% - .4px),#201c17 calc(50% - .4px),#201c17 calc(50% + .4px),transparent calc(50% + .4px)),
+    linear-gradient(45deg, transparent calc(50% - .4px),#201c17 calc(50% - .4px),#201c17 calc(50% + .4px),transparent calc(50% + .4px))}
+.media::after{content:attr(data-label);position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);font-family:var(--f-mono);font-size:9px;
+  letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  color:rgba(201,178,116,.3);background:rgba(10,8,5,.65);padding:3px 8px}
+
+/* ─── NAV ────────────────────────────────────────────────── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;transition:background .4s,border-color .4s;
+  border-bottom:1px solid transparent}
+#nav.scrolled{background:rgba(14,13,11,.9);backdrop-filter:blur(20px);
+  border-color:rgba(42,37,32,.8)}
+.nav-brand{font-family:var(--f-display);font-style:italic;font-size:22px;
+  letter-spacing:.05em;color:var(--cream-lt)}
+.nav-links{display:flex;gap:28px;font-family:var(--f-mono);font-size:9px;
+  letter-spacing:.14em;text-transform:uppercase;color:rgba(232,223,196,.6)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--gold)}
+.nav-cta{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;padding:7px 18px;
+  border:1px solid rgba(201,178,116,.45);color:var(--gold);transition:all .2s}
+.nav-cta:hover{background:var(--gold);color:var(--bg-warm)}
+@media(max-width:768px){.nav-links{display:none}.nav-cta{display:none}}
+
+/* ─── SCENE 01 · GATES · GOLDEN HOUR ────────────────────── */
+#s01{height:100vh;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#d97a3a 0%,#8a4a2a 60%,#2a1a14 100%)}
+.gate-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.gate-half{background:#080604;will-change:transform}
+.gate-half.left::after,.gate-half.right::before{content:'';position:absolute;
+  top:0;bottom:0;width:80px;
+  background:linear-gradient(90deg,transparent,#16110d)}
+.gate-half.left::after{right:0}
+.gate-half.right::before{left:0;background:linear-gradient(90deg,#16110d,transparent)}
+/* Decorative gate ironwork — CSS only */
+.gate-half::before{content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(30,24,16,.4) 38px,rgba(30,24,16,.4) 40px);
+  opacity:.7}
+.gate-half.right::before{background-image:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(30,24,16,.4) 38px,rgba(30,24,16,.4) 40px)}
+
+.hero-center{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:40px}
+.hero-title{font-family:var(--f-display);font-style:italic;font-weight:600;
+  font-size:clamp(56px,8vw,96px);letter-spacing:.04em;color:var(--cream-lt);
+  line-height:1}
+.hero-sub{font-family:var(--f-display);font-style:italic;
+  font-size:clamp(16px,1.8vw,22px);color:rgba(250,246,236,.85);
+  margin-top:18px;max-width:480px;line-height:1.38}
+.hero-film{display:inline-flex;align-items:center;gap:11px;margin-top:28px;
+  padding:6px 18px 6px 6px;border:1px solid rgba(250,246,236,.45);
+  border-radius:999px;color:var(--cream-lt);cursor:pointer;transition:border-color .2s}
+.hero-film:hover{border-color:var(--cream-lt)}
+.play-circle{width:26px;height:26px;border-radius:50%;background:var(--cream-lt);
+  color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:9px}
+.film-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase}
+.scroll-bar{position:absolute;bottom:30px;left:48px;right:48px;
+  display:flex;justify-content:space-between;align-items:flex-end}
+.scroll-bar span{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(250,246,236,.55)}
+.scroll-caret{display:inline-block;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* ─── SCENE 02 · THRESHOLD ───────────────────────────────── */
+#s02{height:100vh;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr 2.4fr 1fr}
+.thresh-panel{background:#070503;position:relative;overflow:hidden}
+.thresh-panel::after{content:'';position:absolute;top:0;bottom:0;right:0;width:36px;
+  background:linear-gradient(90deg,transparent,#150f0a)}
+.thresh-panel.right::after{left:0;right:auto;background:linear-gradient(90deg,#150f0a,transparent)}
+.thresh-boulevard{background:linear-gradient(180deg,#1e1208 0%,#2e1c0e 40%,#140d06 100%);
+  position:relative}
+/* Road stripe illusion for perspective */
+.thresh-boulevard::before{content:'';position:absolute;left:50%;bottom:0;top:0;
+  width:3px;background:linear-gradient(to bottom,transparent,rgba(201,178,116,.12) 70%,rgba(201,178,116,.25));
+  transform:translateX(-50%)}
+.thresh-label{position:absolute;inset:0;display:flex;align-items:flex-end;
+  justify-content:center;padding-bottom:40px;text-align:center}
+
+/* ─── ACT II LABEL ──────────────────────────────────────── */
+.act-flag{padding:48px 48px 16px;font-family:var(--f-mono);font-size:9px;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.7}
+
+/* ─── SCENE 03 · LIFT OFF ────────────────────────────────── */
+#s03{min-height:100vh;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,#2a3824 0%,#151e12 40%,#060808 100%);
+  display:flex;align-items:center;justify-content:center}
+/* Terrain-from-above contour effect */
+#s03::before{content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(ellipse at 50% 110%,rgba(60,90,45,.5) 0%,transparent 55%),
+    repeating-radial-gradient(ellipse at 50% 110%,transparent,transparent 40px,rgba(90,120,60,.06) 40px,rgba(90,120,60,.06) 41px);
+  pointer-events:none}
+.liftoff-coords{position:absolute;top:90px;right:48px;text-align:right}
+.coord-line{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;color:var(--gold);opacity:.65}
+.reticle{width:70px;height:70px;border:1.5px solid var(--gold);border-radius:50%;position:relative;opacity:.6}
+.reticle::before{content:'';position:absolute;inset:-28px;
+  border:1px dashed rgba(201,178,116,.25);border-radius:50%}
+.reticle::after{content:'';position:absolute;top:50%;left:50%;
+  width:6px;height:6px;border-radius:50%;background:var(--gold);
+  transform:translate(-50%,-50%)}
+.altitude-block{position:absolute;bottom:48px;left:48px}
+.altitude-unit{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold);opacity:.55}
+.altitude-val{font-family:var(--f-display);font-style:italic;
+  font-size:clamp(52px,7vw,82px);color:var(--gold);line-height:1}
+
+/* ─── SCENE 04 · MASTERPLAN ──────────────────────────────── */
+#s04{min-height:100vh;background:var(--bg-warm);
+  display:grid;grid-template-columns:1.5fr 1fr;gap:0;padding:100px 48px;align-items:center}
+.masterplan-frame{border:1px solid rgba(201,178,116,.25);background:#060503;
+  padding:16px;position:relative;aspect-ratio:4/3;overflow:hidden}
+.masterplan-alt{position:absolute;bottom:8px;left:12px;font-family:var(--f-mono);
+  font-size:8px;letter-spacing:.14em;color:var(--gold);opacity:.4}
+.masterplan-meta{padding:0 48px}
+.legend{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.legend-row{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);
+  font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ─── SCENE 05 · TOUCHDOWN ───────────────────────────────── */
+#s05{height:100vh;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#d8c4a4 0%,#f4dcb4 45%,#e8c894 72%,#c8a874 100%)}
+#s05::before{content:'';position:absolute;bottom:0;left:0;right:0;height:35%;
+  background:linear-gradient(to top,rgba(100,72,38,.5) 0%,transparent 100%)}
+.timestamp{position:absolute;top:90px;left:48px;font-family:var(--f-mono);
+  font-size:11px;letter-spacing:.22em;color:var(--bg);opacity:.65}
+.touchdown-copy{position:absolute;bottom:60px;left:0;right:0;text-align:center}
+.touchdown-copy .display{font-size:clamp(28px,4vw,48px);color:var(--bg)}
+
+/* ─── SCENE 06 · MANIFESTO ───────────────────────────────── */
+#s06{background:var(--bg);padding:120px 48px;overflow:hidden}
+.manifesto-inner{max-width:920px;margin:0 auto}
+.manifesto-list{margin-top:48px;display:flex;flex-direction:column;gap:22px}
+.manifesto-line{display:flex;align-items:baseline;gap:26px}
+.m-num{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;
+  color:var(--gold);opacity:.38;min-width:24px;flex-shrink:0}
+.m-text{font-family:var(--f-display);font-style:italic;
+  font-size:clamp(22px,3vw,34px);color:var(--cream);line-height:1.1}
+
+/* ─── SCENE 07 · THROUGH THE WINDOW ─────────────────────── */
+#s07{height:100vh;position:relative;overflow:hidden;background:#100d09}
+/* Morning-light shaft from window */
+#s07::before{content:'';position:absolute;top:0;left:50%;
+  transform:translateX(-50%);width:55%;height:100%;
+  background:linear-gradient(180deg,rgba(248,212,130,.07) 0%,transparent 55%);
+  clip-path:polygon(12% 0%,88% 0%,100% 100%,0% 100%)}
+.int-media{position:absolute;inset:0;opacity:.85}
+.int-quote{position:absolute;bottom:60px;left:48px;right:48px}
+.int-quote .display{font-size:clamp(18px,2.5vw,28px);max-width:460px;line-height:1.32}
+.int-credit{margin-top:10px;font-family:var(--f-mono);font-size:9px;
+  letter-spacing:.12em;color:var(--muted)}
+
+/* ─── SCENE 08 · THE DAY ─────────────────────────────────── */
+#s08{background:var(--bg-warm);padding:100px 48px}
+.day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:44px}
+.day-tile{position:relative;aspect-ratio:.7/1;overflow:hidden}
+.day-tile .media{position:absolute;inset:0;height:100%}
+.day-gradient{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,4,3,.92) 0%,transparent 50%)}
+.day-info{position:absolute;bottom:0;left:0;right:0;padding:16px}
+.day-time{font-family:var(--f-mono);font-size:9px;letter-spacing:.15em;color:var(--gold)}
+.day-title{font-family:var(--f-display);font-style:italic;font-size:20px;
+  color:var(--cream-lt);margin-top:4px;line-height:1.05}
+.day-desc{font-family:var(--f-body);font-size:10px;color:var(--muted);margin-top:4px}
+
+/* ─── SCENE 09 · THE PULLBACK ────────────────────────────── */
+#s09{min-height:100vh;position:relative;overflow:hidden;
+  background:linear-gradient(175deg,#120a06 0%,#1e1008 45%,#040305 100%);
+  padding:100px 48px}
+#s09::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 50%,rgba(194,93,58,.07) 0%,transparent 60%)}
+.pullback-content{position:relative;z-index:1;max-width:720px}
+.spine-rails{margin-top:64px;display:flex;flex-direction:column;gap:16px}
+.s-rail{display:flex;align-items:center;gap:18px}
+.s-line{flex:1;height:2px}
+.s-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;min-width:190px}
+
+/* ─── SCENE 10 · SPEC SHEET ──────────────────────────────── */
+#s10{background:var(--bg-warm);padding:100px 48px}
+.spec-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;margin-top:44px}
+.spec-diagram{border:1px solid rgba(201,178,116,.2);background:#030202;
+  padding:14px;position:relative;aspect-ratio:4/3}
+.spec-note{position:absolute;bottom:7px;left:10px;font-family:var(--f-mono);
+  font-size:8px;letter-spacing:.14em;color:var(--gold);opacity:.35}
+.receipts{display:flex;flex-direction:column}
+.receipt{border-top:1px solid rgba(201,178,116,.18);padding:14px 0}
+.receipt-text{font-family:var(--f-display);font-style:italic;font-size:15px;
+  color:var(--cream);line-height:1.4;display:flex;flex-wrap:wrap;
+  align-items:center;gap:6px}
+.v-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;
+  font-family:var(--f-mono);font-size:8px;letter-spacing:.1em;
+  text-transform:uppercase;font-style:normal;white-space:nowrap;color:var(--bg-warm)}
+
+/* ─── SCENE 11 · ESTATE SWITCHES ON ─────────────────────── */
+#s11{height:100vh;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 80%,#4a3a1a 0%,#1a1410 60%,#050608 100%)}
+.win-grid{position:absolute;top:28%;left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(14,1fr);gap:5px;
+  width:min(580px,68%)}
+.win-cell{aspect-ratio:1;background:transparent;
+  border:1px solid rgba(50,36,16,.8);transition:background .3s,box-shadow .3s}
+.win-cell.lit{background:var(--gold);border-color:var(--gold);
+  box-shadow:0 0 6px rgba(201,178,116,.55)}
+.stats-row{position:absolute;bottom:0;left:0;right:0;padding:28px 48px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:16px;
+  background:linear-gradient(to top,rgba(5,6,8,.95) 0%,transparent);
+  border-top:1px solid rgba(201,178,116,.12)}
+.stat-block{border-top:1px solid rgba(201,178,116,.28);padding-top:10px}
+.stat-v{font-family:var(--f-display);font-style:italic;
+  font-size:clamp(18px,2.5vw,28px);color:var(--gold);line-height:1}
+.stat-l{font-family:var(--f-mono);font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin-top:4px}
+
+/* ─── SCENE 12 · VOICES ──────────────────────────────────── */
+#s12{background:var(--bg);padding:100px 48px}
+.portrait-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.portrait{}.portrait-frame{aspect-ratio:3/4;overflow:hidden;position:relative}
+.portrait-meta{margin-top:10px}
+.p-name{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold)}
+.p-role{font-family:var(--f-body);font-size:10px;color:var(--muted);margin-top:3px}
+.p-quote{font-family:var(--f-display);font-style:italic;font-size:12.5px;
+  color:rgba(232,223,196,.55);margin-top:5px;line-height:1.4}
+
+/* ─── SCENE 13 · PARTNERS ────────────────────────────────── */
+#s13{background:var(--bg-warm);padding:100px 48px}
+.partners-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:44px}
+.partner-tile{aspect-ratio:1.4/1;border:1px solid rgba(201,178,116,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:10px;transition:border-color .2s,background .2s}
+.partner-tile:hover{border-color:rgba(201,178,116,.55);background:rgba(201,178,116,.04)}
+.p-type{font-family:var(--f-mono);font-size:8px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--orange)}
+.p-name{font-family:var(--f-display);font-style:italic;font-size:14px;
+  color:var(--cream);margin-top:5px;line-height:1.2}
+
+/* ─── SCENE 14 · ALLOCATION ──────────────────────────────── */
+#s14{background:var(--bg);padding:100px 48px}
+.alloc-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;
+  margin-top:44px;align-items:start}
+.alloc-bar-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:8px;margin-top:22px}
+.alloc-bar{height:8px;background:rgba(201,178,116,.14);position:relative}
+.alloc-fill{position:absolute;left:0;top:0;bottom:0;background:var(--orange);width:0}
+.alloc-note{font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;
+  color:var(--orange);margin-top:6px}
+.aud-cards{display:flex;flex-direction:column;gap:12px}
+.a-card{padding:18px;border:1px solid rgba(201,178,116,.28)}
+.a-card.investor{background:var(--gold);border-color:var(--gold);color:var(--bg-warm)}
+.a-card-type{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--orange)}
+.a-card.investor .a-card-type{color:rgba(14,13,11,.6)}
+.a-card-title{font-family:var(--f-display);font-style:italic;font-size:22px;
+  color:var(--cream-lt);margin-top:7px}
+.a-card.investor .a-card-title{color:var(--bg-warm)}
+.a-card-body{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+.a-card.investor .a-card-body{color:rgba(14,13,11,.65)}
+.a-cta{display:inline-block;margin-top:12px;padding:7px 16px;
+  font-family:var(--f-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  background:var(--gold);color:var(--bg-warm);cursor:pointer;transition:opacity .2s}
+.a-card.investor .a-cta{background:var(--bg-warm);color:var(--gold)}
+.a-cta:hover{opacity:.85}
+
+/* audience toggle */
+.aud-toggle{display:flex;gap:0;margin-bottom:28px;display:inline-flex}
+.aud-btn{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;padding:6px 14px;border:1px solid rgba(201,178,116,.3);
+  background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.aud-btn.active{background:var(--gold);border-color:var(--gold);color:var(--bg-warm)}
+.aud-btn:not(:last-child){border-right:none}
+
+/* ─── SCENE 15 · GATES CLOSE ─────────────────────────────── */
+#s15{height:100vh;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:2fr 1.2fr 2fr}
+.close-panel{background:#060402;will-change:transform;overflow:hidden}
+.close-panel::before{content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(28,20,12,.45) 38px,rgba(28,20,12,.45) 40px);
+  opacity:.7}
+.close-panel.left{transform-origin:left center}
+.close-panel.right{transform-origin:right center}
+.close-center{background:linear-gradient(180deg,#c8a874 0%,#f0d8a0 45%,#c8a874 100%);
+  position:relative}
+.coda-overlay{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:36px;z-index:1}
+.coda-tagline{font-family:var(--f-mono);font-size:9px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--gold);opacity:.75;margin-top:18px;line-height:1.7}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+#footer{background:#040302;border-top:1px solid var(--rule);overflow:hidden}
+.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1.1fr 0.7fr;
+  gap:32px;padding:50px 48px 32px;border-bottom:1px solid var(--rule)}
+.fc-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:20px}
+.fc-statement{font-size:11px;color:rgba(216,207,182,.78);line-height:1.68;max-width:300px}
+.fc-cta-row{display:inline-flex;align-items:center;gap:12px;margin-top:22px;cursor:pointer}
+.fc-cta-label{font-family:var(--f-mono);font-size:10px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--cream)}
+.fc-arrow{width:32px;height:32px;background:var(--orange);display:flex;
+  align-items:center;justify-content:center;color:#fff;font-size:16px}
+.fc-nav-links{display:flex;flex-direction:column;gap:8px}
+.fc-nav-link{font-family:var(--f-display);font-style:italic;font-size:20px;
+  color:var(--cream);border-bottom:1px solid rgba(201,178,116,.22);
+  padding-bottom:2px;display:inline-block;transition:color .2s}
+.fc-nav-link:hover{color:var(--gold)}
+.fc-email{font-family:var(--f-display);font-style:italic;font-size:14px;
+  color:var(--cream);border-bottom:1px solid rgba(201,178,116,.22);
+  display:inline-block;padding-bottom:2px}
+.fc-address{font-size:11px;color:var(--muted);line-height:1.65;margin-top:16px}
+.fc-appt{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;
+  color:var(--dim);margin-top:12px}
+.social-tiles{display:flex;gap:8px;margin-top:18px}
+.s-tile{width:34px;height:34px;border:1px solid rgba(201,178,116,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-mono);font-size:11px;color:var(--cream);transition:border-color .2s}
+.s-tile:hover{border-color:var(--gold)}
+.footer-stamp{margin-top:28px}
+.footer-legal{padding:16px 48px;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--rule)}
+.legal-txt{font-family:var(--f-mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.legal-links{display:flex;gap:24px}
+.footer-wordmark{padding:10px 48px 0;overflow:hidden;text-align:center}
+.wm-text{font-family:var(--f-display);font-style:italic;font-weight:600;
+  font-size:clamp(64px,12vw,160px);line-height:.9;letter-spacing:-.025em;
+  color:var(--cream);white-space:nowrap;opacity:.88;
+  transform:translateY(18%);display:inline-block}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:900px){
+  #s04{grid-template-columns:1fr;padding:80px 28px}
+  .masterplan-meta{padding:28px 0 0}
+  #s08 .day-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-row{grid-template-columns:repeat(3,1fr)}
+  .portrait-grid{grid-template-columns:repeat(2,1fr)}
+  .partners-grid{grid-template-columns:repeat(3,1fr)}
+  .alloc-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+  #nav{padding:18px 24px}
+  .hero-center{padding:24px}
+  #s06{padding:80px 28px}
+  #s09,#s10,#s12,#s13,#s14{padding:80px 28px}
+  .footer-top{padding:40px 28px 28px}
+  .footer-legal{padding:14px 28px}
+  .footer-wordmark{padding:10px 28px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+<nav id="nav">
+  <div class="nav-brand">FGIP&nbsp;Legacy.</div>
+  <div class="nav-links">
+    <a href="#s04">Estate</a>
+    <a href="#s07">Homes</a>
+    <a href="#s06">Story</a>
+    <a href="#s14">Phase 1</a>
+    <a href="#s12">Tour</a>
+  </div>
+  <a href="#s14" class="nav-cta">Private Tour</a>
+</nav>
+
+<!-- ═══ ACT I · THE ARRIVAL ═══════════════════════════════════════════ -->
+
+<!-- SCENE 01 · Gates at golden hour -->
+<section id="s01">
+  <div class="gate-wrap">
+    <div class="gate-half left" id="gate-l"></div>
+    <div class="gate-half right" id="gate-r"></div>
+  </div>
+  <div class="hero-center">
+    <div class="hero-title" id="hero-title">FGIP Legacy.</div>
+    <div class="hero-sub" id="hero-sub">A fully integrated estate, built around real life.</div>
+    <div class="hero-film" id="hero-film">
+      <div class="play-circle">▶</div>
+      <span class="film-label">Watch the film</span>
+    </div>
+  </div>
+  <div class="scroll-bar">
+    <span>scroll to enter <span class="scroll-caret">↓</span></span>
+    <span>01 / 16</span>
+  </div>
+</section>
+
+<!-- SCENE 02 · Threshold -->
+<section id="s02">
+  <div class="thresh-panel left" id="thresh-l"></div>
+  <div class="thresh-boulevard">
+    <div class="thresh-label">
+      <span class="display" style="font-size:clamp(16px,2vw,22px);color:rgba(250,246,236,.55)">
+        Ogun State · Lagos Growth Corridor
+      </span>
+    </div>
+  </div>
+  <div class="thresh-panel right" id="thresh-r"></div>
+</section>
+
+<!-- ═══ ACT II · THE SCALE ════════════════════════════════════════════ -->
+<div class="act-flag">Act II · The Scale</div>
+
+<!-- SCENE 03 · Lift off -->
+<section id="s03">
+  <div class="liftoff-coords">
+    <div class="coord-line">LAT 6.84° N</div>
+    <div class="coord-line" style="margin-top:4px">LON 3.45° E</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;z-index:1">
+    <div class="reticle"></div>
+    <span class="mono" style="font-size:9px;letter-spacing:.18em;color:var(--gold);opacity:.5;margin-top:8px">FGIP LEGACY · OGUN STATE</span>
+  </div>
+  <div class="altitude-block">
+    <div class="altitude-unit">Altitude</div>
+    <div class="altitude-val"><span id="altitude-num">0</span> m</div>
+  </div>
+</section>
+
+<!-- SCENE 04 · The masterplan -->
+<section id="s04">
+  <div class="masterplan-frame" id="masterplan-wrap">
+    <svg id="masterplan-svg" width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+      <!-- Estate boundary -->
+      <path id="estate-boundary"
+        d="M30,260 C80,200 120,165 175,175 S310,210 360,135 S320,30 240,42 S120,28 72,90 S22,220 30,260 Z"
+        fill="none" stroke="rgba(201,178,116,.45)" stroke-width="1" stroke-dasharray="4 3"/>
+      <!-- Internal roads -->
+      <path id="road-main"
+        d="M60,240 Q140,165 230,148 T370,100"
+        fill="none" stroke="rgba(201,178,116,.35)" stroke-width="1.5" stroke-dasharray="500" stroke-dashoffset="500"/>
+      <path id="road-secondary"
+        d="M140,260 Q175,200 200,160 T240,80"
+        fill="none" stroke="rgba(201,178,116,.2)" stroke-width="1" stroke-dasharray="300" stroke-dashoffset="300"/>
+      <!-- Phase 1 cluster (orange) -->
+      <rect id="phase1-rect" x="68" y="165" width="96" height="72" fill="none" stroke="#c25d3a" stroke-width="1.3" stroke-dasharray="2 2" opacity="0"/>
+      <text x="72" y="162" font-size="8" font-family="JetBrains Mono" fill="#c25d3a" opacity="0" id="phase1-label">PHASE 1 · 500 UNITS</text>
+      <!-- Phase 1 plot dots -->
+      <g id="phase1-dots" opacity="0">
+        <!-- built dynamically by JS -->
+      </g>
+      <!-- Future phases (muted) -->
+      <g opacity=".22">
+        <rect x="190" y="62" width="120" height="66" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-dasharray="2 2"/>
+        <text x="194" y="59" font-size="7" font-family="JetBrains Mono" fill="#c9b274">PHASE 2–3 · 1,000 UNITS</text>
+      </g>
+      <!-- Clubhouse marker -->
+      <rect id="clubhouse" x="186" y="110" width="14" height="14" fill="#c25d3a" opacity="0"/>
+      <text id="clubhouse-label" x="204" y="120" font-size="8" font-family="JetBrains Mono" fill="#c9b274" opacity="0">CLUBHOUSE · SCHOOL</text>
+      <!-- Commercial spine line -->
+      <path d="M60,245 L370,120" fill="none" stroke="rgba(201,178,116,.18)" stroke-width="1" stroke-dasharray="3 3"/>
+    </svg>
+    <div class="masterplan-alt">ALT. 800 m — PHASE 1 HIGHLIGHTED</div>
+  </div>
+  <div class="masterplan-meta">
+    <div class="eyebrow gold">02 — The plan</div>
+    <div class="display" style="font-size:clamp(26px,3.5vw,38px)">1,500 residences.<br>Five precincts.<br>One spine.</div>
+    <div class="legend">
+      <div class="legend-row"><div class="leg-dot" style="background:#c25d3a"></div>Phase 1 · 500 units · live 2027</div>
+      <div class="legend-row"><div class="leg-dot" style="background:rgba(201,178,116,.3);border:1px solid rgba(201,178,116,.4)"></div>Phase 2 · 600 units</div>
+      <div class="legend-row"><div class="leg-dot" style="background:rgba(201,178,116,.15);border:1px solid rgba(201,178,116,.3)"></div>Phase 3 · 400 units</div>
+      <div class="legend-row" style="margin-top:6px"><div class="leg-dot" style="background:#c25d3a"></div>Clubhouse &amp; school</div>
+      <div class="legend-row"><div style="width:24px;height:1px;background:rgba(201,178,116,.3)"></div>Commercial spine</div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 05 · Touchdown · dawn -->
+<section id="s05">
+  <div class="timestamp">05:42</div>
+  <div class="touchdown-copy">
+    <div class="display" id="touchdown-title">A new morning.<br>A new estate.</div>
+  </div>
+</section>
+
+<!-- ═══ MANIFESTO (between Act II and III) ════════════════════════════ -->
+<section id="s06">
+  <div class="manifesto-inner">
+    <div class="eyebrow gold" style="margin-bottom:6px">Between acts · what we believe</div>
+    <div class="manifesto-list">
+      <div class="manifesto-line" id="ml-0">
+        <span class="m-num">01</span>
+        <span class="m-text">We're not waiting for the grid.</span>
+      </div>
+      <div class="manifesto-line" id="ml-1">
+        <span class="m-num">02</span>
+        <span class="m-text">We're building our own.</span>
+      </div>
+      <div class="manifesto-line" id="ml-2">
+        <span class="m-num">03</span>
+        <span class="m-text">Infrastructure before architecture.</span>
+      </div>
+      <div class="manifesto-line" id="ml-3">
+        <span class="m-num">04</span>
+        <span class="m-text">Allocation before advertisement.</span>
+      </div>
+      <div class="manifesto-line" id="ml-4">
+        <span class="m-num">05</span>
+        <span class="m-text">Decades, not seasons.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ACT III · A LIFE INSIDE ══════════════════════════════════════ -->
+<div class="act-flag">Act III · A Life Inside</div>
+
+<!-- SCENE 07 · Through the window -->
+<section id="s07">
+  <div class="int-media media" data-label="Living room · early morning · view to garden" style="height:100%"></div>
+  <div class="int-quote">
+    <div class="display">"A house where you'll be able to hear the morning."</div>
+    <div class="int-credit">— A house at FGIP · first occupancy Q4 2026</div>
+  </div>
+</section>
+
+<!-- SCENE 08 · A day at FGIP -->
+<section id="s08">
+  <div class="eyebrow gold">03 — A day at FGIP</div>
+  <div class="display" style="font-size:clamp(26px,3.5vw,38px)">From school run to sundown.</div>
+  <div class="day-grid">
+    <div class="day-tile">
+      <div class="media" data-label="On-site school" style="height:100%;position:absolute;inset:0"></div>
+      <div class="day-gradient"></div>
+      <div class="day-info">
+        <div class="day-time">09:00</div>
+        <div class="day-title">School run</div>
+        <div class="day-desc">On-site K–12, walkable</div>
+      </div>
+    </div>
+    <div class="day-tile">
+      <div class="media" data-label="Resort pool" style="height:100%;position:absolute;inset:0"></div>
+      <div class="day-gradient"></div>
+      <div class="day-info">
+        <div class="day-time">12:00</div>
+        <div class="day-title">Resort pool</div>
+        <div class="day-desc">50m lap · family pool</div>
+      </div>
+    </div>
+    <div class="day-tile">
+      <div class="media" data-label="Retail spine" style="height:100%;position:absolute;inset:0"></div>
+      <div class="day-gradient"></div>
+      <div class="day-info">
+        <div class="day-time">15:00</div>
+        <div class="day-title">Retail spine</div>
+        <div class="day-desc">Café · grocer · clinic</div>
+      </div>
+    </div>
+    <div class="day-tile">
+      <div class="media" data-label="Lagoon boardwalk" style="height:100%;position:absolute;inset:0"></div>
+      <div class="day-gradient"></div>
+      <div class="day-info">
+        <div class="day-time">17:30</div>
+        <div class="day-title">Lagoon walk</div>
+        <div class="day-desc">Boardwalk · sunset bench</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ACT IV · THE REVEAL ═══════════════════════════════════════════ -->
+<div class="act-flag" style="color:#c25d3a">Act IV · The Reveal</div>
+
+<!-- SCENE 09 · The pullback (killer moment) -->
+<section id="s09">
+  <div class="pullback-content">
+    <div class="eyebrow" style="color:#c25d3a">03 — What's behind the wall</div>
+    <div class="display" style="font-size:clamp(28px,4vw,52px);max-width:640px">
+      Every system that fails in Lagos, engineered into this one.
+    </div>
+    <div class="spine-rails" id="spine-rails">
+      <div class="s-rail"><div class="s-line" style="background:#c25d3a"></div><span class="s-label" style="color:#c25d3a">POWER · 32 MW</span></div>
+      <div class="s-rail"><div class="s-line" style="background:#7a9cb8"></div><span class="s-label" style="color:#7a9cb8">WATER · 6,000 m³/d</span></div>
+      <div class="s-rail"><div class="s-line" style="background:var(--gold)"></div><span class="s-label" style="color:var(--gold)">ROADS · 48 km</span></div>
+      <div class="s-rail"><div class="s-line" style="background:#8aa088"></div><span class="s-label" style="color:#8aa088">DRAINAGE · full grid</span></div>
+      <div class="s-rail"><div class="s-line" style="background:var(--cream)"></div><span class="s-label" style="color:var(--cream)">SECURITY · 24 / 7</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 10 · Estate spec sheet -->
+<section id="s10">
+  <div class="eyebrow" style="color:#c25d3a">04a — Spec sheet</div>
+  <div class="display" style="font-size:clamp(24px,3vw,36px)">How the estate actually works.</div>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px;max-width:540px;line-height:1.55">
+    Five engineered systems, sourced separately, tested independently. Receipts, not claims.
+  </div>
+  <div class="spec-grid">
+    <div class="spec-diagram">
+      <svg width="100%" height="100%" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet">
+        <!-- Substation -->
+        <rect class="spec-path" x="20" y="30" width="68" height="48" fill="none" stroke="#c25d3a" stroke-width="1.2" stroke-dasharray="3 2" stroke-dashoffset="100"/>
+        <line x1="88" y1="45" x2="140" y2="45" stroke="#c25d3a" stroke-dasharray="2 2"/>
+        <text x="145" y="49" font-size="9" font-family="JetBrains Mono" fill="#c25d3a">SUBSTATION · 32 MW</text>
+        <!-- Water treatment -->
+        <circle cx="54" cy="122" r="22" fill="none" stroke="#7a9cb8" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="76" y1="122" x2="140" y2="122" stroke="#7a9cb8" stroke-dasharray="2 2"/>
+        <text x="145" y="126" font-size="9" font-family="JetBrains Mono" fill="#7a9cb8">WATER · 6,000 m³/d</text>
+        <!-- Road cross-section -->
+        <rect x="20" y="182" width="96" height="9" fill="none" stroke="#c9b274" stroke-width="1"/>
+        <rect x="20" y="191" width="96" height="6" fill="none" stroke="#c9b274" stroke-width=".8"/>
+        <rect x="20" y="197" width="96" height="9" fill="none" stroke="#c9b274" stroke-width=".8"/>
+        <line x1="116" y1="196" x2="142" y2="196" stroke="#c9b274" stroke-dasharray="2 2"/>
+        <text x="148" y="200" font-size="9" font-family="JetBrains Mono" fill="#c9b274">ROAD · 48 km</text>
+        <!-- Drainage -->
+        <path d="M210,42 Q238,30 268,40 T308,28" fill="none" stroke="#8aa088" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="210" y="62" font-size="9" font-family="JetBrains Mono" fill="#8aa088">DRAINAGE · full grid</text>
+        <!-- Security nodes -->
+        <circle cx="245" cy="128" r="4" fill="none" stroke="#e8dfc4" stroke-width=".8"/>
+        <circle cx="263" cy="142" r="4" fill="none" stroke="#e8dfc4" stroke-width=".8"/>
+        <circle cx="278" cy="122" r="4" fill="none" stroke="#e8dfc4" stroke-width=".8"/>
+        <line x1="245" y1="128" x2="263" y2="142" stroke="rgba(232,223,196,.3)" stroke-width=".8"/>
+        <line x1="263" y1="142" x2="278" y2="122" stroke="rgba(232,223,196,.3)" stroke-width=".8"/>
+        <text x="208" y="168" font-size="9" font-family="JetBrains Mono" fill="#e8dfc4">CCTV · 240 NODES</text>
+      </svg>
+      <div class="spec-note">EXPLODED · NOT TO SCALE</div>
+    </div>
+    <div class="receipts">
+      <div class="eyebrow gold" style="margin-bottom:0;padding-top:4px">Receipts</div>
+      <div class="receipt">
+        <div class="receipt-text">
+          We're not waiting
+          <span class="v-chip" style="background:#c25d3a">▶ substation ignites</span>
+          for the grid.
+        </div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-text">
+          Treated and tested
+          <span class="v-chip" style="background:#7a9cb8">▶ pH probe</span>
+          daily, from day one.
+        </div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-text">
+          Paved
+          <span class="v-chip" style="background:var(--gold)">▶ paver finishes</span>
+          before a single home is sold.
+        </div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-text">
+          Engineered
+          <span class="v-chip" style="background:#8aa088">▶ stormwater test</span>
+          for Ogun rainfall.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 11 · Estate switches on -->
+<section id="s11">
+  <div class="win-grid" id="win-grid"></div>
+  <div style="position:absolute;top:48px;left:48px;right:48px;z-index:1">
+    <div class="eyebrow gold" style="margin-bottom:8px">04b — The estate switches on</div>
+    <div class="display" style="font-size:clamp(24px,3vw,38px)">19:30. Every window, one by one.</div>
+  </div>
+  <div class="stats-row" id="stats-row">
+    <div class="stat-block"><div class="stat-v" data-target="32" data-suffix=" MW">0 MW</div><div class="stat-l">Power</div></div>
+    <div class="stat-block"><div class="stat-v" data-target="6000" data-suffix=" m³">0 m³</div><div class="stat-l">Water / day</div></div>
+    <div class="stat-block"><div class="stat-v" data-target="48" data-suffix=" km">0 km</div><div class="stat-l">Roads</div></div>
+    <div class="stat-block"><div class="stat-v" data-target="99.9" data-suffix="%">0%</div><div class="stat-l">Uptime</div></div>
+    <div class="stat-block"><div class="stat-v" data-target="0" data-suffix="24/7">24/7</div><div class="stat-l">Security</div></div>
+  </div>
+</section>
+
+<!-- ═══ ACT V · THE DECISION ══════════════════════════════════════════ -->
+<div class="act-flag">Act V · The Decision</div>
+
+<!-- SCENE 12 · First in line -->
+<section id="s12">
+  <div class="eyebrow gold">04 — First in line</div>
+  <div class="display" style="font-size:clamp(26px,3.5vw,38px)">The first reservations.</div>
+  <div class="portrait-grid">
+    <div class="portrait">
+      <div class="portrait-frame media" data-label="Adaeze · portrait"></div>
+      <div class="portrait-meta">
+        <div class="p-name">ADAEZE</div>
+        <div class="p-role">Reserving Block A</div>
+        <div class="p-quote">"Tap to hear what mornings here will feel like."</div>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="portrait-frame media" data-label="Tunde · portrait"></div>
+      <div class="portrait-meta">
+        <div class="p-name">TUNDE</div>
+        <div class="p-role">Reserving Block B</div>
+        <div class="p-quote">"Tap to hear what mornings here will feel like."</div>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="portrait-frame media" data-label="Marcus · portrait"></div>
+      <div class="portrait-meta">
+        <div class="p-name">MARCUS</div>
+        <div class="p-role">Reserving Block C</div>
+        <div class="p-quote">"Tap to hear what mornings here will feel like."</div>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="portrait-frame media" data-label="Ifeoma · portrait"></div>
+      <div class="portrait-meta">
+        <div class="p-name">IFEOMA</div>
+        <div class="p-role">Reserving Block A</div>
+        <div class="p-quote">"Tap to hear what mornings here will feel like."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 13 · Who built this -->
+<section id="s13">
+  <div class="eyebrow gold">05 — Who built this</div>
+  <div class="display" style="font-size:clamp(26px,3.5vw,38px)">Quietly serious partners.</div>
+  <div class="partners-grid">
+    <div class="partner-tile"><div class="p-type">Architect</div><div class="p-name">Adeyemi &amp; Co.</div></div>
+    <div class="partner-tile"><div class="p-type">EPC</div><div class="p-name">Lagos Civil</div></div>
+    <div class="partner-tile"><div class="p-type">M&amp;E</div><div class="p-name">Power &amp; Water</div></div>
+    <div class="partner-tile"><div class="p-type">Security</div><div class="p-name">Cordon Group</div></div>
+    <div class="partner-tile"><div class="p-type">Finance</div><div class="p-name">Phase 1 lead</div></div>
+    <div class="partner-tile"><div class="p-type">Govt.</div><div class="p-name">Ogun State</div></div>
+  </div>
+</section>
+
+<!-- SCENE 14 · Allocation + investor split -->
+<section id="s14">
+  <div class="eyebrow" style="color:#c25d3a">05 — Today</div>
+  <div class="display" style="font-size:clamp(26px,3.5vw,38px)">Phase 1 is underway.</div>
+  <div class="alloc-grid">
+    <div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.55;max-width:360px">
+        500 residences. Infrastructure live in 2027. Allocation staged by phase and unit type.
+      </div>
+      <div class="alloc-bar-label">Phase 1 allocation</div>
+      <div class="alloc-bar"><div class="alloc-fill" id="alloc-fill"></div></div>
+      <div class="alloc-note">38% ALLOCATED · 310 UNITS REMAIN</div>
+    </div>
+    <div>
+      <div class="aud-toggle">
+        <button class="aud-btn" data-aud="resident" onclick="setAudience('resident')">Resident</button>
+        <button class="aud-btn active" data-aud="both" onclick="setAudience('both')">Both</button>
+        <button class="aud-btn" data-aud="investor" onclick="setAudience('investor')">Investor</button>
+      </div>
+      <div class="aud-cards">
+        <div class="a-card resident-card">
+          <div class="a-card-type">Resident</div>
+          <div class="a-card-title">Reserve a home.</div>
+          <div class="a-card-body">Terrace from ₦95M · Villa from ₦185M · Signature from ₦340M.</div>
+          <div class="a-cta">Book a tour →</div>
+        </div>
+        <div class="a-card investor-card investor">
+          <div class="a-card-type">Investor · Phase 1</div>
+          <div class="a-card-title">$184M funding opportunity.</div>
+          <div class="a-card-body">Phase 1 cost $285M · Total GDV $549M · Equity, debt, mezzanine tranches.</div>
+          <div class="a-cta">Request the deck →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CODA · GATES CLOSE ════════════════════════════════════════════ -->
+<div class="act-flag" style="background:var(--bg)">Coda · Gates Close</div>
+
+<!-- SCENE 15 · Gates close, loop back to dawn -->
+<section id="s15">
+  <div class="close-panel left" id="close-l"></div>
+  <div class="close-center">
+    <div class="coda-overlay">
+      <div class="eyebrow gold">Until next time</div>
+      <div class="display" id="coda-text" style="font-size:clamp(26px,3.5vw,44px);color:var(--bg)">The estate keeps a key for you.</div>
+      <div class="coda-tagline">
+        FGIP LEGACY · OGUN STATE<br>
+        1,500 RESIDENCES · $549M GDV
+      </div>
+    </div>
+  </div>
+  <div class="close-panel right" id="close-r"></div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════ -->
+<footer id="footer">
+  <div class="footer-top">
+    <!-- Column 1: Brand + CTA -->
+    <div>
+      <div class="fc-statement">
+        FGIP Legacy will be a fully integrated luxury ecosystem on the Lagos Growth Corridor. We're building infrastructure before homes, allocation before advertisement, decades before seasons.
+      </div>
+      <div class="fc-cta-row">
+        <span class="fc-cta-label">Speak to us</span>
+        <div class="fc-arrow">→</div>
+      </div>
+    </div>
+    <!-- Column 2: Navigation -->
+    <div>
+      <div class="fc-label">Navigation</div>
+      <div class="fc-nav-links">
+        <a href="#s04" class="fc-nav-link">Estate</a>
+        <a href="#s07" class="fc-nav-link">Homes</a>
+        <a href="#s06" class="fc-nav-link">Story</a>
+        <a href="#s14" class="fc-nav-link">Phase 1</a>
+        <a href="#s12" class="fc-nav-link">Tour</a>
+      </div>
+    </div>
+    <!-- Column 3: Contact -->
+    <div>
+      <div class="fc-label">Contact</div>
+      <div class="fc-email">hello@fgiplegacy.com</div>
+      <div class="fc-address">
+        Sales Pavilion<br>
+        FGIP Legacy Estate<br>
+        Ogun State, Nigeria
+      </div>
+      <div class="fc-appt">+234 (0) 1 · by appointment</div>
+    </div>
+    <!-- Column 4: Connect + stamp -->
+    <div style="position:relative">
+      <div class="fc-label">Connect</div>
+      <div class="social-tiles">
+        <div class="s-tile">IG</div>
+        <div class="s-tile">in</div>
+        <div class="s-tile">X</div>
+      </div>
+      <!-- Registration-mark stamp -->
+      <div class="footer-stamp">
+        <svg width="90" height="60" viewBox="0 0 110 70">
+          <path d="M4,19 L4,4 L19,4" stroke="#c25d3a" stroke-width="1" fill="none"/>
+          <path d="M91,4 L106,4 L106,19" stroke="#c25d3a" stroke-width="1" fill="none"/>
+          <path d="M4,51 L4,66 L19,66" stroke="#c25d3a" stroke-width="1" fill="none"/>
+          <path d="M91,66 L106,66 L106,51" stroke="#c25d3a" stroke-width="1" fill="none"/>
+          <text x="55" y="44" font-family="Cormorant Garamond" font-style="italic" font-size="26" fill="#c25d3a" text-anchor="middle" font-weight="600">FGIP</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <!-- Legal row -->
+  <div class="footer-legal">
+    <div class="legal-txt">© 2026 FGIP Legacy. All rights reserved.</div>
+    <div class="legal-links">
+      <span class="legal-txt">Privacy Policy</span>
+      <span class="legal-txt">Terms</span>
+      <span class="legal-txt">Cookie Policy</span>
+      <span class="legal-txt">Investor Relations</span>
+    </div>
+  </div>
+  <!-- Giant wordmark -->
+  <div class="footer-wordmark">
+    <span class="wm-text">FGIP&nbsp;LEGACY.</span>
+  </div>
+</footer>
+
+<!-- ═══════════════════ GSAP ═══════════════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── Helpers ─────────────────────────────────────────────── */
+function q(s){ return document.querySelector(s) }
+function qq(s){ return [...document.querySelectorAll(s)] }
+
+/* ── Nav scroll-tint ─────────────────────────────────────── */
+ScrollTrigger.create({
+  trigger: '#s01',
+  start: 'bottom top',
+  onEnter: () => q('#nav').classList.add('scrolled'),
+  onLeaveBack: () => q('#nav').classList.remove('scrolled'),
+});
+
+/* ── SCENE 01 · Hero entrance ────────────────────────────── */
+const heroTl = gsap.timeline({ delay: .3 });
+heroTl
+  .from('#hero-title', { opacity:0, y:30, duration:1.1, ease:'power3.out' })
+  .from('#hero-sub',   { opacity:0, y:20, duration:.9, ease:'power2.out' }, '-=.6')
+  .from('#hero-film',  { opacity:0, y:14, duration:.7, ease:'power2.out' }, '-=.5');
+
+/* ── SCENE 01 → 02 · Gate opening scrub ─────────────────── */
+gsap.timeline({
+  scrollTrigger: {
+    trigger: '#s01',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 1.2,
+  }
+})
+.to('#gate-l', { x: '-100%', ease: 'none' }, 0)
+.to('#gate-r', { x: '100%',  ease: 'none' }, 0);
+
+/* ── SCENE 02 · Threshold ─────────────────────────────────── */
+gsap.from('#s02 .thresh-label', {
+  scrollTrigger: { trigger: '#s02', start: 'top 70%' },
+  opacity: 0, y: 20, duration: 1, ease: 'power2.out',
+});
+
+/* ── SCENE 03 · Altitude counter ─────────────────────────── */
+const altObj = { val: 0 };
+ScrollTrigger.create({
+  trigger: '#s03',
+  start: 'top 60%',
+  onEnter: () => gsap.to(altObj, {
+    val: 6000,
+    duration: 2.4,
+    ease: 'power2.inOut',
+    onUpdate() {
+      const el = q('#altitude-num');
+      if (el) el.textContent = Math.round(altObj.val).toLocaleString();
+    },
+  }),
+});
+
+/* ── SCENE 04 · Masterplan SVG draw-in ───────────────────── */
+const masterplanTl = gsap.timeline({
+  scrollTrigger: { trigger: '#s04', start: 'top 55%' }
+});
+masterplanTl
+  .fromTo('#road-main',  { strokeDashoffset: 500 }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0)
+  .fromTo('#road-secondary', { strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' }, .3)
+  .to(['#phase1-rect','#phase1-label'], { opacity: 1, duration: .6, stagger: .2 }, .8)
+  .to(['#clubhouse','#clubhouse-label'], { opacity: 1, duration: .5, stagger: .1 }, 1.2)
+  .from('.masterplan-meta > *', { opacity: 0, x: 24, duration: .8, stagger: .15, ease: 'power2.out' }, .5);
+
+/* ── SCENE 04 · Phase 1 dots ────────────────────────────────*/
+// Inline SVG content needs re-render. We'll animate the entire phase1-dots group:
+ScrollTrigger.create({
+  trigger: '#s04',
+  start: 'top 55%',
+  onEnter: () => {
+    const phaseDots = q('#phase1-dots');
+    if (phaseDots) {
+      // Build the dots dynamically since JSX template literals don't work in inline SVG
+      if (!phaseDots.children.length) {
+        for (let i=0;i<30;i++){
+          const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+          rect.setAttribute('x', 76+(i%8)*10);
+          rect.setAttribute('y', 172+Math.floor(i/8)*12);
+          rect.setAttribute('width', '4');
+          rect.setAttribute('height', '4');
+          rect.setAttribute('fill', '#c25d3a');
+          phaseDots.appendChild(rect);
+        }
+      }
+      gsap.to(phaseDots, { opacity: 1, duration: .8, delay: .8 });
+    }
+  },
+});
+
+/* ── SCENE 05 · Touchdown ─────────────────────────────────── */
+gsap.from('#touchdown-title', {
+  scrollTrigger: { trigger: '#s05', start: 'top 60%' },
+  opacity: 0, y: 28, duration: 1.2, ease: 'power3.out',
+});
+
+/* ── SCENE 06 · Manifesto stagger ────────────────────────── */
+gsap.to('.manifesto-line', {
+  scrollTrigger: {
+    trigger: '#s06',
+    start: 'top 55%',
+  },
+  opacity: 1,
+  y: 0,
+  duration: .9,
+  stagger: .22,
+  ease: 'power2.out',
+  from: { opacity: 0, y: 24 },
+});
+// Set initial state
+gsap.set('.manifesto-line', { opacity: 0, y: 24 });
+
+/* ── SCENE 07 · Window reveal parallax ───────────────────── */
+gsap.from('#s07 .int-quote', {
+  scrollTrigger: { trigger: '#s07', start: 'top 60%' },
+  opacity: 0, y: 30, duration: 1.2, ease: 'power2.out',
+});
+
+/* ── SCENE 08 · Day tile stagger ──────────────────────────── */
+gsap.from('.day-tile', {
+  scrollTrigger: { trigger: '#s08', start: 'top 60%' },
+  opacity: 0, y: 40, duration: .9, stagger: .14, ease: 'power2.out',
+});
+
+/* ── SCENE 09 · Spine rail reveal ─────────────────────────── */
+gsap.set('#spine-rails .s-rail', { opacity: 0, x: -36 });
+gsap.to('#spine-rails .s-rail', {
+  scrollTrigger: { trigger: '#s09', start: 'top 55%' },
+  opacity: 1, x: 0, duration: .85, stagger: .18, ease: 'power2.out',
+});
+gsap.from('#s09 .pullback-content > *:not(#spine-rails)', {
+  scrollTrigger: { trigger: '#s09', start: 'top 60%' },
+  opacity: 0, y: 24, duration: 1, stagger: .15, ease: 'power2.out',
+});
+
+/* ── SCENE 10 · Spec sheet ────────────────────────────────── */
+gsap.from('#s10 .receipt', {
+  scrollTrigger: { trigger: '#s10', start: 'top 58%' },
+  opacity: 0, x: 20, duration: .75, stagger: .14, ease: 'power2.out',
+});
+
+/* ── SCENE 11 · Window grid lighting ──────────────────────── */
+// Build the 42-cell grid
+const winGrid = q('#win-grid');
+const CELLS = 42;
+if (winGrid) {
+  for (let i = 0; i < CELLS; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'win-cell';
+    cell.dataset.idx = i;
+    winGrid.appendChild(cell);
+  }
+}
+
+ScrollTrigger.create({
+  trigger: '#s11',
+  start: 'top 50%',
+  onEnter: () => {
+    const cells = qq('.win-cell');
+    // Light them up one by one with staggered delay
+    cells.forEach((c, i) => {
+      setTimeout(() => {
+        c.classList.add('lit');
+      }, i * 60);
+    });
+  },
+  onLeaveBack: () => {
+    qq('.win-cell').forEach(c => c.classList.remove('lit'));
+  },
+});
+
+/* ── SCENE 11 · Stat counters ─────────────────────────────── */
+ScrollTrigger.create({
+  trigger: '#s11',
+  start: 'top 40%',
+  onEnter: () => {
+    qq('.stat-v[data-target]').forEach(el => {
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      if (target === 0) return; // "24/7" stays as-is
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 2.2,
+        ease: 'power2.out',
+        delay: .4,
+        onUpdate() {
+          const v = obj.val;
+          if (target === 99.9) {
+            el.textContent = v.toFixed(1) + suffix;
+          } else {
+            el.textContent = Math.round(v).toLocaleString() + suffix;
+          }
+        },
+      });
+    });
+  },
+});
+
+/* ── SCENE 12 · Portrait stagger ─────────────────────────── */
+gsap.from('.portrait', {
+  scrollTrigger: { trigger: '#s12', start: 'top 60%' },
+  opacity: 0, y: 36, duration: .85, stagger: .14, ease: 'power2.out',
+});
+
+/* ── SCENE 13 · Partner tiles ─────────────────────────────── */
+gsap.set('.partner-tile', { opacity: 0, y: 18 });
+gsap.to('.partner-tile', {
+  scrollTrigger: { trigger: '#s13', start: 'top 62%' },
+  opacity: 1, y: 0, duration: .7, stagger: .1, ease: 'power2.out',
+});
+
+/* ── SCENE 14 · Allocation bar ────────────────────────────── */
+ScrollTrigger.create({
+  trigger: '#s14',
+  start: 'top 55%',
+  onEnter: () => {
+    gsap.to('#alloc-fill', { width: '38%', duration: 1.4, ease: 'power2.inOut', delay: .2 });
+  },
+});
+gsap.from('.a-card', {
+  scrollTrigger: { trigger: '#s14', start: 'top 55%' },
+  opacity: 0, x: 24, duration: .85, stagger: .18, ease: 'power2.out',
+});
+
+/* ── SCENE 15 · Gates closing ──────────────────────────────── */
+const closeTl = gsap.timeline({
+  scrollTrigger: {
+    trigger: '#s15',
+    start: 'top 70%',
+    end: 'center center',
+    scrub: 1.5,
+  }
+});
+closeTl
+  .from('#close-l', { x: '-100%', ease: 'none' }, 0)
+  .from('#close-r', { x: '100%',  ease: 'none' }, 0);
+
+gsap.from('#coda-text', {
+  scrollTrigger: { trigger: '#s15', start: 'top 55%' },
+  opacity: 0, y: 22, duration: 1.1, ease: 'power3.out', delay: .5,
+});
+
+/* ── Footer wordmark ─────────────────────────────────────── */
+gsap.from('.wm-text', {
+  scrollTrigger: { trigger: '#footer', start: 'top 80%' },
+  opacity: 0, y: 30, duration: 1.2, ease: 'power2.out',
+});
+gsap.from('.footer-top > *', {
+  scrollTrigger: { trigger: '#footer', start: 'top 75%' },
+  opacity: 0, y: 20, duration: .9, stagger: .12, ease: 'power2.out',
+});
+
+/* ── Audience toggle ─────────────────────────────────────── */
+function setAudience(aud) {
+  qq('.aud-btn').forEach(b => b.classList.toggle('active', b.dataset.aud === aud));
+  const showRes = aud === 'resident' || aud === 'both';
+  const showInv = aud === 'investor' || aud === 'both';
+  const rCard = q('.resident-card');
+  const iCard = q('.investor-card');
+  if (rCard) rCard.style.display = showRes ? '' : 'none';
+  if (iCard) iCard.style.display = showInv ? '' : 'none';
+}
+window.setAudience = setAudience;
+
+/* ── Smooth scroll for nav links ─────────────────────────── */
+qq('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+/* ── General fade-up for act labels ─────────────────────── */
+gsap.utils.toArray('.act-flag').forEach(el => {
+  gsap.from(el, {
+    scrollTrigger: { trigger: el, start: 'top 80%' },
+    opacity: 0, x: -16, duration: .6, ease: 'power2.out',
+  });
+});
+</script>
+</body>
+</html>
