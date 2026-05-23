@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>FGIP Estate — Landing Wireframes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; background: #ece8de; color: #1c1a17; }
+  * { box-sizing: border-box; }
+  /* Sketchy wireframe primitives, shared */
+  .wf-hand { font-family: 'Caveat', cursive; }
+  .wf-mono { font-family: 'JetBrains Mono', monospace; }
+  .wf-display { font-family: 'Cormorant Garamond', serif; }
+  .wf-note { font-family: 'Kalam', cursive; }
+
+  .wf-box {
+    border: 1.5px solid #2a2823;
+    background: rgba(255,255,255,0.55);
+    border-radius: 2px;
+    position: relative;
+  }
+  .wf-box.dashed { border-style: dashed; }
+  .wf-img {
+    border: 1.5px solid #2a2823;
+    background: #d8d2c4;
+    background-image:
+      linear-gradient(135deg, transparent calc(50% - 0.8px), #2a2823 calc(50% - 0.5px), #2a2823 calc(50% + 0.5px), transparent calc(50% + 0.8px)),
+      linear-gradient(45deg, transparent calc(50% - 0.8px), #2a2823 calc(50% - 0.5px), #2a2823 calc(50% + 0.5px), transparent calc(50% + 0.8px));
+    position: relative;
+    overflow: hidden;
+  }
+  .wf-img.dark { background: #1a1a1a; border-color: #c9b274; color: #c9b274;
+    background-image:
+      linear-gradient(135deg, transparent calc(50% - 0.8px), #4a4234 calc(50% - 0.5px), #4a4234 calc(50% + 0.5px), transparent calc(50% + 0.8px)),
+      linear-gradient(45deg, transparent calc(50% - 0.8px), #4a4234 calc(50% - 0.5px), #4a4234 calc(50% + 0.5px), transparent calc(50% + 0.8px));
+  }
+  .wf-img-label {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Caveat', cursive; font-size: 22px;
+    background: #ece8de; padding: 2px 10px;
+    border: 1px solid #2a2823;
+    color: #2a2823;
+    white-space: nowrap;
+  }
+  .wf-img.dark .wf-img-label { background: #1a1a1a; color: #c9b274; border-color: #c9b274; }
+  .wf-text-line { height: 8px; background: #2a2823; border-radius: 1px; opacity: 0.85; }
+  .wf-text-line.short { width: 40%; }
+  .wf-text-line.med { width: 65%; }
+  .wf-text-line.long { width: 88%; }
+  .wf-text-line.light { opacity: 0.4; height: 5px; }
+
+  /* Viewport frame — the dotted "browser window" shows what's on screen */
+  .viewport-frame {
+    border: 2px dashed #c25d3a;
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+    background: rgba(255,255,255,0.25);
+  }
+  .viewport-frame::before {
+    content: "↳ in-viewport";
+    position: absolute; top: -12px; left: 14px;
+    background: #ece8de; padding: 0 6px;
+    font-family: 'Caveat', cursive; color: #c25d3a; font-size: 16px;
+  }
+
+  /* Annotation callouts (right rail) */
+  .anno {
+    font-family: 'Kalam', cursive;
+    font-size: 14px;
+    line-height: 1.35;
+    color: #3a352c;
+    padding: 6px 0 6px 16px;
+    border-left: 2px solid #c25d3a;
+    position: relative;
+  }
+  .anno::before {
+    content: "";
+    position: absolute; left: -5px; top: 10px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c25d3a;
+  }
+  .anno b { font-weight: 700; font-family: 'Kalam', cursive; }
+  .anno .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: #2a2823; color: #ece8de;
+    padding: 1px 6px; border-radius: 2px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-right: 6px;
+    vertical-align: 2px;
+  }
+
+  /* Scroll progress rail (left rail in each artboard) */
+  .scroll-rail {
+    position: absolute;
+    left: 22px; top: 60px; bottom: 60px; width: 3px;
+    background: #2a2823;
+    opacity: 0.18;
+  }
+  .scroll-tick {
+    position: absolute;
+    left: -6px;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: #ece8de;
+    border: 2px solid #2a2823;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #2a2823;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+
+  /* Hide annotations toggle */
+  body.no-anno .anno-col { display: none !important; }
+  body.no-anno .scroll-rail, body.no-anno .scroll-tick { display: none !important; }
+
+  /* Section header style */
+  .dc-section-title { font-family: 'Cormorant Garamond', serif !important; }
+
+  /* Artboard inner reset */
+  .ab-shell {
+    position: relative;
+    width: 100%; height: 100%;
+    overflow: hidden;
+  }
+
+  /* Hero estate sketch (used in dir 1) */
+  .estate-sketch {
+    position: absolute; inset: 0;
+    background: #d8d2c4;
+  }
+  .estate-sketch.dusk { background: linear-gradient(180deg, #2a2218 0%, #4a3424 40%, #6a4828 70%, #1a1410 100%); }
+  .estate-sketch.dawn { background: linear-gradient(180deg, #d8c4a4 0%, #f4dcb4 40%, #e8c894 70%, #c8a874 100%); }
+  .estate-sketch.day { background: linear-gradient(180deg, #b8c4d4 0%, #d4dce4 40%, #c8c4b4 70%, #98a484 100%); }
+  .estate-sketch.night { background: linear-gradient(180deg, #0a0a14 0%, #141828 40%, #1a1c2a 70%, #050608 100%); }
+
+  /* Scribbled "play" triangle for video markers */
+  .video-mark {
+    position: absolute; top: 12px; left: 12px;
+    background: #c25d3a; color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 3px 7px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  /* Scroll-cue rail */
+  .frame-label {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-family: 'Caveat', cursive;
+    color: #c25d3a;
+    font-size: 18px;
+    transform: rotate(-2deg);
+  }
+
+  /* Frame border style — light, kraft-paper-y */
+  .frame {
+    position: relative;
+    border: 1.5px solid #2a2823;
+    background: #faf6ec;
+    padding: 18px;
+    margin-bottom: 22px;
+  }
+  .frame.dark { background: #161412; color: #e8dfc4; border-color: #c9b274; }
+  .frame.dark .wf-text-line { background: #e8dfc4; }
+  .frame.dark .wf-box { border-color: #c9b274; color: #e8dfc4; }
+
+  /* Floating sticker for "chapter labels" */
+  .chapter-sticker {
+    display: inline-block;
+    background: #c25d3a; color: #faf6ec;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    transform: rotate(-1.5deg);
+  }
+
+  /* Subtle paper texture under everything */
+  body::before {
+    content: ""; position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(194,93,58,0.06), transparent 50%),
+      radial-gradient(ellipse at 70% 60%, rgba(74,80,52,0.04), transparent 60%);
+    pointer-events: none; z-index: 1;
+  }
+</style>
+
+<!-- Pinned React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="wireframe-primitives.jsx"></script>
+<script type="text/babel" src="direction-arrival.jsx"></script>
+<script type="text/babel" src="direction-daytodusk.jsx"></script>
+<script type="text/babel" src="direction-aerial.jsx"></script>
+<script type="text/babel" src="direction-directors-cut.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+
+</body>
+</html>
