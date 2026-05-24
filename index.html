@@ -61,7 +61,13 @@ a{color:inherit;text-decoration:none}
 /* ─── SCENE 01 · GATES · GOLDEN HOUR ────────────────────── */
 #s01{height:100vh;position:relative;overflow:hidden;
   background:linear-gradient(180deg,#d97a3a 0%,#8a4a2a 60%,#2a1a14 100%)}
-.gate-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+/* Video layer — sits behind everything, revealed as curtains open */
+#hero-video{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:0}
+/* Subtle dark veil over video so text stays readable */
+#hero-vid-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.6) 100%)}
+.gate-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:2}
 .gate-half{background:#080604;will-change:transform}
 .gate-half.left::after,.gate-half.right::before{content:'';position:absolute;
   top:0;bottom:0;width:80px;
@@ -75,7 +81,7 @@ a{color:inherit;text-decoration:none}
 .gate-half.right::before{background-image:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(30,24,16,.4) 38px,rgba(30,24,16,.4) 40px)}
 
 .hero-center{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;padding:40px}
+  align-items:center;justify-content:center;text-align:center;padding:40px;z-index:4}
 .hero-title{font-family:var(--f-display);font-style:italic;font-weight:600;
   font-size:clamp(56px,8vw,96px);letter-spacing:.04em;color:var(--cream-lt);
   line-height:1}
@@ -90,7 +96,7 @@ a{color:inherit;text-decoration:none}
   color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:9px}
 .film-label{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase}
 .scroll-bar{position:absolute;bottom:30px;left:48px;right:48px;
-  display:flex;justify-content:space-between;align-items:flex-end}
+  display:flex;justify-content:space-between;align-items:flex-end;z-index:4}
 .scroll-bar span{font-family:var(--f-mono);font-size:9px;letter-spacing:.22em;
   text-transform:uppercase;color:rgba(250,246,236,.55)}
 .scroll-caret{display:inline-block;animation:bob 2.2s ease-in-out infinite}
@@ -400,6 +406,11 @@ a{color:inherit;text-decoration:none}
 
 <!-- SCENE 01 · Gates at golden hour -->
 <section id="s01">
+  <!-- Drop hero-video.mp4 alongside index.html to activate -->
+  <video id="hero-video" autoplay muted loop playsinline>
+    <source src="hero-video.mp4" type="video/mp4">
+  </video>
+  <div id="hero-vid-overlay"></div>
   <div class="gate-wrap">
     <div class="gate-half left" id="gate-l"></div>
     <div class="gate-half right" id="gate-r"></div>
@@ -907,17 +918,21 @@ heroTl
   .from('#hero-sub',   { opacity:0, y:20, duration:.9, ease:'power2.out' }, '-=.6')
   .from('#hero-film',  { opacity:0, y:14, duration:.7, ease:'power2.out' }, '-=.5');
 
-/* ── SCENE 01 → 02 · Gate opening scrub ─────────────────── */
+/* ── SCENE 01 · Pinned curtain opening ───────────────────── */
+// Visitor stays on hero while scrolling 100vh — curtains scrub open,
+// revealing the video behind them.
 gsap.timeline({
   scrollTrigger: {
     trigger: '#s01',
     start: 'top top',
-    end: 'bottom top',
-    scrub: 1.2,
+    end: '+=100%',
+    pin: true,
+    scrub: 1.8,
+    anticipatePin: 1,
   }
 })
-.to('#gate-l', { x: '-100%', ease: 'none' }, 0)
-.to('#gate-r', { x: '100%',  ease: 'none' }, 0);
+.to('#gate-l', { x: '-100%', ease: 'power2.inOut' }, 0)
+.to('#gate-r', { x:  '100%', ease: 'power2.inOut' }, 0);
 
 /* ── SCENE 02 · Threshold ─────────────────────────────────── */
 gsap.from('#s02 .thresh-label', {
